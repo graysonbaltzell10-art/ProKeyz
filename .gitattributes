@@ -1,2 +1,228 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+<!doctype html>
+<html lang="en" data-mode="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dreamr</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090a0e;display:grid;place-items:center;height:100dvh;font:1.13vw "Segoe UI",system-ui,sans-serif;color:var(--ink)}
+:root{--ink:#fcfbff;--panel:#17171f;--edge:#ffffff28;--accent:#b4a0fa;--keys:#c7b4ff;color-scheme:dark}
+:root[data-mode=light]{--ink:#191927;--panel:#fafaff;--edge:#11112223;color-scheme:light}body:has(main.light){background:#eaeaf1}
+main{container-type:inline-size;position:relative;width:min(100vw,177.77778dvh);aspect-ratio:16/9;overflow:hidden;isolation:isolate;background:var(--panel)}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+header,footer,.row,.brand,button,label,.status{display:flex;align-items:center}
+header,footer{position:absolute;left:5%;right:5%;justify-content:space-between;font-size:1.12cqw}
+header{top:5.5%}.row{gap:1.1cqw}.brand{font-size:2.3cqw;font-weight:620;letter-spacing:-.12cqw;gap:.82cqw}
+.mark{display:flex;gap:.22cqw;align-items:center}.mark i{width:.32cqw;height:1.1cqw;background:currentColor;border-radius:1cqw;transform:skew(-10deg)}.mark i:nth-child(2){height:2.1cqw}.mark i:nth-child(3){height:1.55cqw}.mark i:last-child{height:.76cqw}
+button,input{font:inherit;color:inherit;cursor:pointer}button{border:1px solid var(--edge);background:color-mix(in srgb,var(--panel) 32%,transparent);border-radius:4cqw;justify-content:center;padding:0;gap:.65cqw;font-weight:550;height:3.25cqw;min-width:3.25cqw}button:hover{filter:brightness(1.14);border-color:currentColor}button:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-offset:3px}svg{width:1.52cqw;height:1.52cqw;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+section{position:absolute;top:23%;left:5%;font-size:1.14cqw}
+h1{font-size:5.65cqw;letter-spacing:-.33cqw;font-weight:520;margin:0;line-height:1.15}
+.status{margin:1.1cqw 0 2.1cqw;gap:.68cqw;font-weight:480}
+.dot{width:.65cqw;height:.65cqw;border-radius:50%;background:currentColor;opacity:.64}.on .dot{background:#38cf93;opacity:1;box-shadow:0 0 0 .28cqw #38cf9325}
+#connect{padding:0 1.75cqw;background:var(--accent);color:var(--contrast);border:none;height:3.65cqw;font-size:1.15cqw}
+#connect:disabled{cursor:wait}
+#deck{position:absolute;left:5%;right:5%;bottom:14.3%;height:25%;background:#17171d;border-radius:1.12cqw;padding:1.08cqw .85cqw .86cqw;box-shadow:0 1cqw 2cqw #0003,inset 0 1px #ffffff40,inset 0 -.23cqw #08080c;pointer-events:none;user-select:none}
+#keyboard{height:100%;position:relative;background:#19181d;border-top:.17cqw solid color-mix(in srgb,var(--keys) 55%,#23202b)}
+.key{position:absolute;top:0;height:100%;border-radius:0 0 .23cqw .23cqw;background:linear-gradient(#cbcbd3,#f5f5f7 9%,#fff 93%,#e3e3eb 97%);box-shadow:inset 0 -.25cqw #bdbdc7,inset -1px 0 #9999a6}
+.black{z-index:2;height:61%;background:linear-gradient(90deg,#08080a,#27272c 15%,#17171d 85%,#070709);box-shadow:0 .2cqw .22cqw #0005,inset 0 -.38cqw #08080b}
+.key.down{background:var(--keys);box-shadow:inset 0 -.26cqw #0003,0 0 1cqw var(--keys)}.black.down{border:.12cqw solid #252533}
+footer{bottom:5.4%;height:3cqw}.levels{gap:.86cqw}input[type=range]{width:13cqw;accent-color:var(--accent);margin:0}output{font-variant-numeric:tabular-nums;min-width:3.2cqw}#pedal{opacity:.78;gap:.65cqw}#pedal.on{opacity:1}#pedal.on .dot{background:var(--keys)}#stop{border:none;background:none;padding:0 .4cqw;font-size:1.05cqw}
+#settings{position:absolute;right:5%;top:13%;z-index:5;background:var(--panel);border:1px solid var(--edge);border-radius:1.55cqw;padding:1.6cqw;width:24cqw;font-size:1.08cqw;box-shadow:0 1cqw 4cqw #0003}
+#settings label,#settings .row{justify-content:space-between;margin-bottom:1.25cqw}#settings strong{font-size:1.35cqw}#settings button{height:2.6cqw;padding:0 .7cqw}input[type=color]{width:3cqw;height:2.2cqw;background:none;border:0;padding:0}a{color:inherit}small{display:block;line-height:1.6;opacity:.78;border-top:1px solid var(--edge);padding-top:1cqw}
+</style>
+<main>
+<canvas id="sky" aria-hidden="true"></canvas>
+<header><div class="brand"><span class="mark"><i></i><i></i><i></i><i></i></span>dreamr</div>
+<div class="row">
+<button id="theme" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+<button id="colors" title="Appearance" aria-label="Appearance" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="7" r="2.4"/><circle cx="14" cy="17" r="2.4"/></svg></button>
+<button id="full" title="Toggle full screen" aria-label="Toggle full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+</div></header>
+<section><h1>Grand Piano</h1>
+<div class="status" role="status"><i class="dot"></i><span id="message">No MIDI piano connected</span></div>
+<button id="connect">Connect piano</button></section>
+<div id="deck" role="img" aria-label="88-key MIDI activity display"><div id="keyboard"></div></div>
+<footer><div class="row levels"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg><input id="volume" type="range" aria-label="Volume" value="70"><output id="level" for="volume">70%</output></div>
+<div class="row" id="pedal"><i class="dot"></i>Sustain</div>
+<button id="stop" title="Stop all notes"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Stop all notes</button></footer>
+<aside id="settings" hidden><div class="row"><strong>Appearance</strong><button id="reset">Reset</button></div>
+<label>Accent &amp; sky<input type="color" id="accent" value="#b4a0fa"></label>
+<label>Played keys<input type="color" id="highlight" value="#c7b4ff"></label>
+<small><a href="https://github.com/Tonejs/audio/tree/master/salamander" target="_blank" rel="noopener">Salamander Grand Piano</a> by Alexander Holm · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a><br>Pitch, tone and volume adjusted during playback.</small></aside>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), root=document.documentElement;
+const defaults={mode:'dark',accent:'#b4a0fa',highlight:'#c7b4ff'};
+let prefs={...defaults};
+try{Object.assign(prefs,JSON.parse(localStorage.getItem('dreamr-v1')))}catch{}
+function landscape(){
+ const canvas=$('sky'),g=canvas.getContext('2d'),dark=prefs.mode==='dark';
+ canvas.width=1920;canvas.height=1080;
+ const rgb=prefs.accent.match(/../g).map(v=>parseInt(v,16));
+ const mix=(base,k)=>'rgb('+base.map((v,i)=>Math.round(v+(rgb[i]-v)*k)).join(',')+')';
+ const grad=g.createLinearGradient(0,0,0,1080);
+ grad.addColorStop(0,dark?mix([13,15,31],.07):mix([249,251,255],.12));
+ grad.addColorStop(.56,dark?mix([40,39,64],.54):mix([255,247,240],.23));
+ grad.addColorStop(1,dark?'#10111b':'#f5f5fa');g.fillStyle=grad;g.fillRect(0,0,1920,1080);
+ let seed=609;const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+ if(dark)for(let i=0;i<340;i++){g.fillStyle='rgba(255,255,255,'+rnd()*.58+')';g.beginPath();g.arc(rnd()*1920,rnd()*610,rnd()*1.55,0,7);g.fill()}
+ const glow=g.createRadialGradient(1410,395,55,1410,395,577);
+ glow.addColorStop(0,dark?'#ffcfb8a0':'#fff9eadd');glow.addColorStop(1,'#fff0');g.fillStyle=glow;g.fillRect(0,0,1920,1080);
+ g.fillStyle=dark?'#fff3df':'#fffdfa';g.beginPath();g.arc(1410,395,90,0,7);g.fill();
+ for(let j=0;j<6;j++){
+  let rough=0;g.beginPath();g.moveTo(0,1080);
+  for(let x=0;x<=1920;x+=2){
+   rough=rough*.965+(rnd()-.5)*4;
+   let y=457+j*54+Math.sin(x*.006+j*1.7)*46+Math.sin(x*.014+j)*13+Math.sin(x*.035+j)*4+rough+170*Math.max(0,1-x/1050)-Math.max(0,x-1510)*.21;
+   g.lineTo(x,y)
+  }
+  g.lineTo(1920,1080);g.closePath();
+  g.fillStyle=dark?mix([13,14,27],.55-j*.096):mix([239-j*15,239-j*14,248-j*12],.35);g.fill();
+ }
+ const shade=g.createLinearGradient(0,0,1020,0);
+ shade.addColorStop(0,dark?'#10101ed9':'#faf9ffda');shade.addColorStop(1,dark?'#10101e00':'#faf9ff00');
+ g.fillStyle=shade;g.fillRect(0,0,1920,1080);
+ const bottom=g.createLinearGradient(0,690,0,1020);bottom.addColorStop(0,dark?'#10111b00':'#f6f6fb00');bottom.addColorStop(1,dark?'#10111b':'#f6f6fb');g.fillStyle=bottom;g.fillRect(0,690,1920,390)
+}
+function apply(){
+ root.dataset.mode=prefs.mode;document.querySelector('main').classList.toggle('light',prefs.mode==='light');
+ $('theme').title=prefs.mode==='dark'?'Switch to light mode':'Switch to dark mode';
+ $('theme').setAttribute('aria-label',$('theme').title);
+ for(const k of ['accent','highlight'])$(k).value=prefs[k];
+ root.style.setProperty('--accent',prefs.accent);root.style.setProperty('--keys',prefs.highlight);
+ const lum=prefs.accent.match(/../g).reduce((s,v,i)=>s+[.2126,.7152,.0722][i]*((parseInt(v,16)/255+.055)/1.055)**2.4,0);
+ root.style.setProperty('--contrast',lum>.18?'#090910':'white');
+ landscape();try{localStorage.setItem('dreamr-v1',JSON.stringify(prefs))}catch{}
+}
+$('theme').onclick=()=>{prefs.mode=prefs.mode==='dark'?'light':'dark';apply()};
+for(const k of ['accent','highlight'])$(k).oninput=()=>{prefs[k]=$(k).value;apply()};
+$('reset').onclick=()=>{prefs={...defaults,mode:prefs.mode};apply()};
+function panel(open){$('settings').hidden=!open;$('colors').setAttribute('aria-expanded',String(open))}
+$('colors').onclick=()=>panel($('settings').hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('#settings,#colors'))panel(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')panel(false)});
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await root.requestFullscreen()}catch{$('full').title='Press F11 to enter full screen'}};
+apply();
+const keys=new Map();let white=0;
+for(let n=21;n<=108;n++){
+ const black=[1,3,6,8,10].includes(n%12),k=document.createElement('div');
+ k.className=black?'key black':'key';k.style.left=(white-(black ? 0.313:0))*100/52+'%';k.style.width=(black ? 0.626:1)*100/52+'%';
+ if(!black)white++;$('keyboard').append(k);keys.set(n,k);
+}
+// One Yamaha C5 recording per minor third, with adjacent notes pitched by one semitone.
+const samples=new Map(), voices=new Set(), held=new Map(), pedals=new Set(), ports=new Map();
+let ctx,master,midi,loading=false,ready=false,error='';
+const button=$('connect');
+function status(){
+ const connected=ready&&ports.size>0&&ctx?.state==='running';
+ $('message').parentElement.classList.toggle('on',!!connected);
+ $('message').textContent=error||(loading?'Loading piano · '+samples.size+' / 30':!midi?'No MIDI piano connected':!ports.size?'Waiting for a USB MIDI piano':ctx.state!=='running'?'Audio paused':[...ports.values()].map(p=>p.name||'MIDI piano').join(' · '));
+ button.disabled=loading;button.textContent=loading?'Loading…':connected?'Disconnect':error?'Try again':midi&&ctx.state!=='running'?'Resume audio':midi?'Refresh connection':'Connect piano';
+}
+async function loadSamples(){
+ const queue=Array.from({length:30},(_,i)=>21+i*3).filter(n=>!samples.has(n));
+ async function worker(){
+  while(queue.length){
+   const n=queue.shift(),file=({0:'C',3:'Ds',6:'Fs',9:'A'})[n%12]+(Math.floor(n/12)-1)+'.mp3';
+   for(const base of ['https://tonejs.github.io/audio/salamander/','https://cdn.jsdelivr.net/gh/Tonejs/audio@master/salamander/']){
+    try{
+     const r=await fetch(base+file,{signal:AbortSignal.timeout(12000)});
+     if(!r.ok)continue;
+     samples.set(n,await ctx.decodeAudioData(await r.arrayBuffer()));status();break;
+    }catch{}
+   }
+  }
+ }
+ await Promise.all(Array.from({length:6},worker));
+ if(samples.size!==30)throw Error('Could not load all piano samples. Check your internet connection.');
+}
+function volume(){
+ const v=Number($('volume').value);$('level').textContent=v+'%';
+ if(master)master.gain.setTargetAtTime(v/100*.82,ctx.currentTime,.012);
+}
+$('volume').oninput=volume;
+function draw(){
+ const active=new Set([...held.values()].map(v=>v.n));
+ for(const [n,key] of keys)key.classList.toggle('down',active.has(n));
+ $('pedal').classList.toggle('on',pedals.size>0);
+}
+function release(v,fast=false){
+ if(!v||v.ended||(v.released&&!fast))return;
+ v.released=true;const t=ctx.currentTime,d=fast ? 0.035:Math.max(.18,.56-(v.n-21)*.004);
+ v.gain.gain.setTargetAtTime(0,t,d/5);v.node.stop(t+d);
+ if(fast)voices.delete(v);
+}
+function silence(test=()=>true){
+ for(const [id,v] of held)if(test(v.source))held.delete(id);
+ for(const s of pedals)if(test(s))pedals.delete(s);
+ for(const v of voices)if(test(v.source))release(v,true);
+ draw();
+}
+function pedal(s,on){
+ if(on)pedals.add(s);
+ else {pedals.delete(s);for(const v of voices)if(v.source===s&&held.get(v.id)!==v)release(v)}
+ draw();
+}
+function onMIDI(port,{data:[status,n,velocity]}){
+ if(!ready||!ports.has(port))return;
+ const op=status&240,s=port+':'+(status&15),id=s+':'+n;
+ if(op===176){
+  if(n===64||n===121)pedal(s,n===64&&velocity>=64);
+  if(n===120||n===123)silence(src=>src===s);
+  return;
+ }
+ if(op===128||(op===144&&velocity===0)){
+  const v=held.get(id);held.delete(id);if(!pedals.has(s))release(v);draw();return;
+ }
+ if(op!==144||!velocity||!keys.has(n)||ctx.state!=='running')return;
+ release(held.get(id),true);
+ if(voices.size>=96)release(voices.values().next().value,true);
+ const base=21+3*Math.round((n-21)/3),force=velocity/127;
+ const node=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
+ node.buffer=samples.get(base);node.playbackRate.value=2**((n-base)/12);
+ filter.type='lowpass';filter.Q.value=-3;filter.frequency.value=Math.min(20000,1550+16500*force**1.6+440*2**((n-69)/12));
+ gain.gain.value=.64*force**1.35;
+ node.connect(filter);filter.connect(gain);gain.connect(master);
+ const v={node,gain,source:s,id,n};held.set(id,v);voices.add(v);
+ node.onended=()=>{v.ended=true;voices.delete(v);node.disconnect();filter.disconnect();gain.disconnect()};
+ node.start();draw();
+}
+function sync(){
+ if(!midi)return;
+ const available=[...midi.inputs.values()].filter(p=>p.state==='connected');
+ for(const [id,p] of ports)if(!available.includes(p)){
+  p.onmidimessage=null;ports.delete(id);silence(s=>s.slice(0,s.lastIndexOf(':'))===id);
+ }
+ for(const p of available)if(!ports.has(p.id)){
+  ports.set(p.id,p);p.onmidimessage=e=>onMIDI(p.id,e);
+ }
+ status();
+}
+function disconnect(){
+ ready=false;if(midi)midi.onstatechange=null;
+ for(const p of ports.values()){p.onmidimessage=null;p.close?.().catch(()=>{})}
+ ports.clear();midi=null;silence();status();
+}
+button.onclick=async()=>{
+ if(loading)return;
+ if(ready&&ports.size&&ctx.state==='running'){disconnect();return}
+ error='';
+ if(!window.isSecureContext||!navigator.requestMIDIAccess){error='Open the HTTPS site in desktop Chrome or Edge.';status();return}
+ loading=true;status();
+ try{
+  if(!ctx){
+   ctx=new AudioContext({latencyHint:'interactive'});master=ctx.createGain();
+   const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-9;limiter.ratio.value=8;limiter.attack.value=.003;
+   master.connect(limiter);limiter.connect(ctx.destination);volume();ctx.onstatechange=status;
+  }
+  const [access]=await Promise.all([midi||navigator.requestMIDIAccess({sysex:false}),ctx.resume()]);
+  midi=access;midi.onstatechange=sync;sync();
+  await loadSamples();ready=true;sync();
+ }catch(e){
+  error=['NotAllowedError','SecurityError'].includes(e.name)?'Allow MIDI access in browser settings, then retry.':e.message||'Connection failed. Please retry.';
+ }finally{loading=false;status()}
+};
+$('stop').onclick=()=>silence();
+window.addEventListener('pagehide',disconnect);
+</script>
+</html>
