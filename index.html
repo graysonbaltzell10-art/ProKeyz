@@ -55,10 +55,12 @@ const $=id=>document.getElementById(id), root=document.documentElement;
 const defaults={mode:'dark',accent:'#b4a0fa',highlight:'#c7b4ff'};
 let prefs={...defaults};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem('dreamr-v1')))}catch{}
+for(const k of ['accent','highlight'])if(!/^#[0-9a-f]{6}$/i.test(prefs[k]))prefs[k]=defaults[k];
+const hexRGB=hex=>hex.slice(1).match(/../g).map(v=>parseInt(v,16));
 function landscape(){
  const canvas=$('sky'),g=canvas.getContext('2d'),dark=prefs.mode==='dark';
  canvas.width=1920;canvas.height=1080;
- const rgb=prefs.accent.match(/../g).map(v=>parseInt(v,16));
+ const rgb=hexRGB(prefs.accent);
  const mix=(base,k)=>'rgb('+base.map((v,i)=>Math.round(v+(rgb[i]-v)*k)).join(',')+')';
  const grad=g.createLinearGradient(0,0,0,1080);
  grad.addColorStop(0,dark?mix([13,15,31],.07):mix([249,251,255],.12));
@@ -90,9 +92,9 @@ function apply(){
  $('theme').setAttribute('aria-label',$('theme').title);
  for(const k of ['accent','highlight'])$(k).value=prefs[k];
  root.style.setProperty('--accent',prefs.accent);root.style.setProperty('--keys',prefs.highlight);
- const lum=prefs.accent.match(/../g).reduce((s,v,i)=>s+[.2126,.7152,.0722][i]*((parseInt(v,16)/255+.055)/1.055)**2.4,0);
+ const lum=hexRGB(prefs.accent).reduce((s,v,i)=>s+[.2126,.7152,.0722][i]*(v/255<=.04045?v/255/12.92:((v/255+.055)/1.055)**2.4),0);
  root.style.setProperty('--contrast',lum>.18?'#090910':'white');
- landscape();try{localStorage.setItem('dreamr-v1',JSON.stringify(prefs))}catch{}
+ try{landscape()}catch(e){console.warn("Background rendering failed",e)}try{localStorage.setItem('dreamr-v1',JSON.stringify(prefs))}catch{}
 }
 $('theme').onclick=()=>{prefs.mode=prefs.mode==='dark'?'light':'dark';apply()};
 for(const k of ['accent','highlight'])$(k).oninput=()=>{prefs[k]=$(k).value;apply()};
