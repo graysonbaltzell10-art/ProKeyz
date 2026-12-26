@@ -22,7 +22,7 @@ $('closeGallery').onclick=()=>gallery.close();
 function immersive(active){
  panel(false);
  stage.classList.toggle('immersive',active);
- for(const el of stage.querySelectorAll('header,section,footer'))el.inert=active;
+ for(const el of stage.querySelectorAll('header .brand,header .row > :not(#focusMode),section,footer'))el.inert=active;
  const toggle=$('focusMode');
  toggle.setAttribute('aria-pressed',String(active));
  toggle.title=active?'Show controls (Esc)':'Hide controls and play';
@@ -56,30 +56,41 @@ function lightKey(n,velocity){
  trails.append(ray)
 }
 $('scene').onchange=()=>{prefs.scene=$('scene').value;apply()};
+let lastLandscape;
 function apply(){
- for(const id of ['actor','trigger','motionLevel','hat','tint'])$(id).value=prefs[id==='motionLevel'?'motion':id];
- resetMotion();
+ for(const id of ['trigger','motionLevel','hat','glasses'])$(id).value=prefs[id==='motionLevel'?'motion':id];
+ $('showNote').checked=prefs.showNote;
  $('scene').value=prefs.scene;
  if(!$('scene').selectedOptions.length)$('scene').value=prefs.scene=defaults.scene;
  $('scenes').querySelector('span').textContent=$('scene').selectedOptions[0].text;
- atmosphere();
+ if(stage.dataset.motion!==prefs.motion||stage.dataset.scene!==prefs.scene)atmosphere();
  $('trails').replaceChildren();
  root.dataset.mode=prefs.mode;document.querySelector('main').classList.toggle('light',prefs.mode==='light');
  $('theme').title=prefs.mode==='dark'?'Switch to light mode':'Switch to dark mode';
  $('theme').setAttribute('aria-label',$('theme').title);
- for(const k of ['accent','highlight'])$(k).value=prefs[k];
+ for(const k of ['accent','highlight','tint'])$(k).style.setProperty('--swatch',prefs[k]);
+ resetMotion();
+ updateStudio();
  root.style.setProperty('--accent',prefs.accent);root.style.setProperty('--keys',prefs.highlight);
- const lum=prefs.accent.slice(1).match(/../g).reduce((s,v,i)=>s+[.2126,.7152,.0722][i]*((parseInt(v,16)/255+.055)/1.055)**2.4,0);
- root.style.setProperty('--contrast',lum>.18?'#090910':'white');
- try{landscape()}catch(e){console.warn(e)}try{localStorage.setItem('prokeyz-v1',JSON.stringify(prefs))}catch{}
+ for(const [key,prop] of [['accent','--contrast'],['highlight','--note-ink']]){
+  const lum=prefs[key].slice(1).match(/../g).reduce((s,v,i)=>s+[.2126,.7152,.0722][i]*((parseInt(v,16)/255+.055)/1.055)**2.4,0);
+  root.style.setProperty(prop,lum>.18?'#090910':'white')
+ }
+ const background=[prefs.scene,prefs.mode,prefs.accent].join();
+ if(lastLandscape!==background){
+  try{landscape();lastLandscape=background}catch(e){console.warn(e)}
+ }
+ savePrefs();
 }
 $('theme').onclick=()=>{prefs.mode=prefs.mode==='dark'?'light':'dark';apply()};
-for(const k of ['accent','highlight'])$(k).oninput=()=>{prefs[k]=$(k).value;apply()};
-$('reset').onclick=()=>{prefs={...defaults,mode:prefs.mode,piano:prefs.piano};apply()};
+$('reset').onclick=()=>{
+ const {mode,piano,advanced,manualRange,showNote}=prefs;
+ prefs={...defaults,mode,piano,advanced,manualRange,showNote};apply()
+};
 function panel(open){$('settings').hidden=!open;$('colors').setAttribute('aria-expanded',String(open))}
 $('colors').onclick=()=>panel($('settings').hidden);
-document.addEventListener('click',e=>{if(!e.target.closest('#settings,#colors,#setup'))panel(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')panel(false)});
+document.addEventListener('click',e=>{if(!e.composedPath().some(el=>el.matches?.('#settings,#colors,dialog')))panel(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))panel(false)});
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await root.requestFullscreen()}catch{$('full').title='Press F11 to enter full screen'}};
 apply();
 const keys=new Map(),voices=new Set(),held=new Map(),pedals=new Set(),ports=new Map();
@@ -141,8 +152,8 @@ title.textContent=types[selected][0];fitTitle();
 const note=n=>n==null?'—':['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]+(Math.floor(n/12)-1);
 const black=n=>[1,3,6,8,10].includes(n%12);
 let range=[21,108],low,high,device,manual=false;
-function keyboard(a,b){
- range=[a,b];keys.clear();$('keyboard').replaceChildren();
+function buildKeys(container,a,b,register){
+ container.replaceChildren();
  let count=0;
  for(let n=a;n<=b;n++)if(!black(n))count++;
  let pos=black(a)?.313:0;
@@ -153,13 +164,102 @@ function keyboard(a,b){
   k.style.left=(pos-(dark?.313:0))*100/count+'%';
   k.style.width=(dark?.626:1)*100/count+'%';
   if(!dark)pos++;
-  k.dataset.note=n;$('keyboard').append(k);keys.set(n,k);
+  k.dataset.note=n;container.append(k);register?.set(n,k);
  }
+}
+function keyboard(a,b){
+ range=[a,b];keys.clear();clearNotes();
+ buildKeys($('keyboard'),a,b,keys);
  $('range').textContent=(b-a+1)+' keys · '+note(a)+' – '+note(b);
  $('deck').setAttribute('aria-label',$('range').textContent);
  draw();
 }
-keyboard(...range);
+let noteTimer,chordStart=-Infinity,chord=[];
+function clearNotes(){
+ clearTimeout(noteTimer);chord=[];$('notes').replaceChildren();
+ $('pet').classList.remove('lift')
+}
+$('showNote').onchange=()=>{
+ prefs.showNote=$('showNote').checked;clearNotes();savePrefs()
+};
+function showPlayedNote(n){
+ if(!prefs.showNote||!keys.has(n))return;
+ const now=performance.now();
+ if(!chord.length||now-chordStart>65){chord=[];chordStart=now}
+ if(!chord.includes(n))chord.push(n);
+ chord.sort((a,b)=>a-b);
+ const badge=document.createElement('span');
+ badge.className='noteBadge';
+ badge.textContent=chord.map(note).join('  ');
+ const key=keys.get(chord[Math.floor(chord.length/2)]);
+ badge.style.left=(parseFloat(key.style.left)+parseFloat(key.style.width)/2)+'%';
+ const notes=$('notes');
+ notes.replaceChildren(badge);
+ const edge=badge.offsetWidth/2;
+ badge.style.left='clamp('+edge+'px,'+badge.style.left+',100% - '+edge+'px)';
+ const pet=$('pet'),animal=pet.getBoundingClientRect(),label=badge.getBoundingClientRect();
+ if(animal.left<label.right&&label.left<animal.right&&prefs.motion!=='off')pet.classList.add('lift');
+ clearTimeout(noteTimer);
+ noteTimer=setTimeout(clearNotes,1800)
+}
+function guidedRange(){
+ let saved;
+ if(device)try{saved=JSON.parse(localStorage.getItem('prokeyz.range.'+device))}catch{}
+ return validRange(saved)?saved:null
+}
+const editor=$('manualRange'),from=$('rangeLow'),to=$('rangeHigh'),size=$('keyCount');
+for(let n=0;n<128;n++){
+ if(n<127)from.add(new Option(note(n),n));
+ if(n>0)to.add(new Option(note(n),n))
+}
+function previewRange(source){
+ const a=+from.value;
+ size.max=128-a;
+ if(source===size){
+  to.value=size.validity.valid?a+size.valueAsNumber-1:''
+ }else{
+  size.value=+to.value>a?+to.value-a+1:''
+ }
+ const valid=size.validity.valid&&+to.value>a;
+ $('applyRange').disabled=!valid;
+ $('rangeFeedback').textContent=valid?note(a)+' – '+note(+to.value)+' · '+size.value+' keys':
+  source===size?'Enter 2 to '+size.max+' keys starting at '+note(a)+'.':'Choose a highest note above '+note(a)+'.';
+ $('miniKeys').style.opacity=valid?'1':'.25';
+ if(valid)buildKeys($('miniKeys'),a,+to.value);
+ for(const b of $('sizes').children){
+  b.disabled=+b.value>+size.max;
+  b.setAttribute('aria-pressed',String(valid&&b.value===size.value))
+ }
+}
+for(const n of [25,37,49,61,76,88]){
+ const b=document.createElement('button');b.type='button';b.value=n;b.textContent=n;
+ b.onclick=()=>{size.value=n;previewRange(size)};
+ $('sizes').append(b)
+}
+for(const el of [from,to,size])el.oninput=()=>previewRange(el);
+function editRange(){
+ from.value=range[0];to.value=range[1];previewRange();
+ editor.showModal()
+}
+function rangeMode(){
+ $('advanced').checked=prefs.advanced;
+ $('calibrate').textContent=prefs.advanced?'Edit range':'Set range'
+}
+$('cancelRange').onclick=()=>editor.close();
+editor.onclose=rangeMode;
+$('rangeForm').onsubmit=e=>{
+ e.preventDefault();
+ const pair=[+from.value,+to.value];
+ if(!validRange(pair)||size.valueAsNumber!==pair[1]-pair[0]+1)return;
+ prefs.manualRange=pair;prefs.advanced=true;savePrefs();
+ silence();keyboard(...pair);editor.close();panel(false)
+};
+$('advanced').onchange=()=>{
+ if($('advanced').checked)return editRange();
+ prefs.advanced=false;savePrefs();rangeMode();
+ silence();keyboard(...(guidedRange()||[21,108]))
+};
+rangeMode();keyboard(...(prefs.advanced?prefs.manualRange:range));
 function guide(){
  const done=high!=null;
  $('step').textContent=done?'Setup complete':low==null?'Keyboard setup · 1 of 2':'Keyboard setup · 2 of 2';
@@ -179,7 +279,7 @@ function begin(isManual=false){
 $('restart').onclick=()=>begin(manual);
 $('skip').onclick=()=>setup.close();
 $('choose').onclick=()=>{setup.close();panel(true);selector.focus()};
-$('calibrate').onclick=()=>{if(ports.size)begin(true);else $('notice').textContent='Connect a MIDI piano first.'};
+$('calibrate').onclick=()=>{if(prefs.advanced||!ports.size)editRange();else begin(true)};
 function capture(port,n){
  if(low==null){low=n;device=port;guide();return}
  if(port!==device||n<=low){
@@ -229,7 +329,7 @@ async function sound(index){
    samples=next;bank=key;
   }
   tone=color;selected=index;title.textContent=prefs.piano=name;fitTitle();
-  try{localStorage.setItem('prokeyz-v1',JSON.stringify(prefs))}catch{}
+  savePrefs();
   $('notice').textContent='';
  })();
  try{await pending} catch(e){$('notice').textContent='Could not load this sound. Try again.';throw e}
@@ -288,7 +388,7 @@ function play(s,n,velocity){
  node.connect(filter);filter.connect(gain);gain.connect(master);
  const v={node,gain,source:s,id,n};held.set(id,v);voices.add(v);
  node.onended=()=>{v.ended=true;voices.delete(v);node.disconnect();filter.disconnect();gain.disconnect()};
- node.start();draw();if(!setup.open){react(n,velocity);lightKey(n,velocity)}return v;
+ node.start();draw();if(!setup.open){react(n,velocity);lightKey(n,velocity);showPlayedNote(n)}return v;
 }
 function onMIDI(port,{data:[status,n,v]}){
  if(!ports.has(port))return;
@@ -314,10 +414,11 @@ function sync(){
  }
  if(!ports.has(device)){
   setup.close();device=available[0]?.id;
-  let saved;
-  try{saved=JSON.parse(localStorage.getItem('prokeyz.range.'+device))}catch{}
-  if(device&&Array.isArray(saved)&&saved.length===2&&saved.every(Number.isInteger)&&saved[0]>=0&&saved[1]<=127&&saved[1]>saved[0])keyboard(...saved);
-  else if(device){keyboard(21,108);begin()}
+  const saved=guidedRange();
+  if(!prefs.advanced&&device){
+   keyboard(...(saved||[21,108]));
+   if(!saved&&!editor.open)begin()
+  }
  }
  updateStatus();
 }
@@ -339,14 +440,13 @@ button.onclick=async()=>{
   error=['NotAllowedError','SecurityError'].includes(e.name)?'Allow MIDI access in browser settings, then retry.':(location.protocol==='file:'?'Open the site through GitHub Pages or a local web server.':'Connection failed. Check that all project files were uploaded, then retry.');
  }finally{loading=false;updateStatus()}
 };
-$('stop').onclick=()=>silence();
+$('stop').onclick=()=>{silence();clearNotes()};
 window.addEventListener('pagehide',disconnect);
 
-for(const id of ['actor','trigger','motionLevel','hat','tint']){
+for(const id of ['trigger','motionLevel','hat','glasses']){
  const key=id==='motionLevel'?'motion':id;
  $(id).oninput=()=>{prefs[key]=$(id).value;apply()}
 }
-$('try').onclick=()=>{panel(false);react(72,105,true)};
 const touches=new Map();
 function lift(id){
  const data=touches.get(id);if(!data)return;

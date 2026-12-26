@@ -13,3 +13,10 @@ Press Ctrl+C in the terminal to stop the server.
 
 Choose Browse sounds to preview instruments or Connect piano to set up a MIDI keyboard.
 Keep the samples and animations folders beside index.html.
+
+## Customize your piano
+
+- Turn on **Show note** to see the notes you play above the keys. Notes struck together share a label.
+- In **Settings**, turn on **Advanced range settings**. Choose both notes or enter the number of keys starting at the lowest note. B1 through C5 includes 38 keys. Turn the switch off to return to the connected piano's saved range or the standard 88 keys.
+- Open **Characters** to try an animal, hats, glasses and colors. **Scene animation** controls motion and how many quick notes trigger a bigger reaction.
+- Your browser remembers your choices. **Reset** under Appearance leaves the range, Show note switch, theme and instrument alone.

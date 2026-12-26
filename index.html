@@ -7,18 +7,21 @@
 <main>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div id="air" aria-hidden="true"></div>
-<canvas aria-hidden="true" id="motion" width="1920" height="1080"></canvas><header><div class="brand"><span class="mark"><i></i><i></i><i></i><i></i></span>Pro Keyz</div>
+<canvas aria-hidden="true" id="motion" width="1920" height="1080"></canvas>
+<div id="pet" aria-hidden="true"></div>
+<header><div class="brand"><span class="mark"><i></i><i></i><i></i><i></i></span>Pro Keyz</div>
 <div class="row">
+<label class="switch" id="noteSwitch">Show note<input type="checkbox" role="switch" id="showNote"></label>
 <button id="scenes" aria-haspopup="dialog" title="Change landscape"><svg viewBox="0 0 24 24"><path d="M2 19 10 6l5 8 3-4 5 9Z"/><circle cx="17" cy="5" r="2"/></svg><span></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
 <button id="theme" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
 <button id="colors" title="Settings" aria-label="Settings" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="7" r="2.4"/><circle cx="14" cy="17" r="2.4"/></svg></button>
 <button id="full" title="Toggle full screen" aria-label="Toggle full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
-</div></header>
 <button id="focusMode" aria-pressed="false" title="Hide controls and play"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Immersive</span></button>
+</div></header>
 <section><div id="category"></div><h1>Grand Piano</h1>
 <div class="status" role="status"><i class="dot"></i><span id="message">No MIDI piano connected</span></div>
 <div class="row"><button id="connect">Connect piano</button><button id="browse"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-9v14m5-17v20m5-15v10m4-7v4"/></svg>Browse sounds</button></div></section>
-<div id="deck" role="group" aria-label="Playable piano"><div id="trails" aria-hidden="true"></div><div id="keyboard"></div></div>
+<div id="deck" role="group" aria-label="Playable piano"><div id="trails" aria-hidden="true"></div><div id="notes" aria-live="polite"></div><div id="keyboard"></div></div>
 <footer><div class="row levels"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg><input id="volume" type="range" aria-label="Volume" value="70"><output id="level" for="volume">70%</output></div>
 <button id="pedal" aria-label="Sustain pedal" aria-pressed="false" title="Toggle sustain"><svg viewBox="0 0 24 24"><path d="M3 18h18v3H3zM4 18 16 4q1-1 3 1l1 2L9 18"/></svg>Sustain <b id="state">Off</b></button>
 <button id="stop" title="Stop all notes"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Stop all notes</button></footer>
@@ -36,26 +39,63 @@
 <div class="row"><input type="search" id="find" aria-label="Search sounds" placeholder="Search sounds, like 80s"><select id="family" aria-label="Sound group"><option value="">All groups</option></select></div>
 <div id="choices"></div>
 <div class="row"><strong id="picked" role="status"></strong><button id="done">Done</button></div></dialog>
+<dialog id="manualRange" aria-labelledby="rangeTitle">
+<form id="rangeForm">
+<h2 id="rangeTitle">Set range manually</h2>
+<p>Pick both ends, or set the number of keys from the lowest note.</p>
+<div id="miniKeys" aria-hidden="true"></div>
+<div class="rangeFields">
+<label>Lowest note<select id="rangeLow"></select></label>
+<label>Highest note<select id="rangeHigh"></select></label>
+<label>Keys<input id="keyCount" aria-label="Number of keys" type="number" inputmode="numeric" min="2" max="128" required></label>
+</div>
+<div id="sizes" aria-label="Common keyboard sizes"></div>
+<p id="rangeFeedback" role="status"></p>
+<div class="actions"><button type="button" id="cancelRange">Cancel</button><button class="primary" id="applyRange">Apply range</button></div>
+</form>
+</dialog>
+<dialog id="palette" aria-labelledby="paletteTitle">
+<div class="row"><h2 id="paletteTitle"></h2><button class="close" aria-label="Close colors">×</button></div>
+<div id="swatches"></div>
+</dialog>
+<dialog id="studio" aria-labelledby="studioTitle">
+<div class="row"><h2 id="studioTitle">Characters</h2><button class="close" aria-label="Close characters">×</button></div>
+<div class="wardrobe">
+<div id="cast" role="group" aria-label="Choose a character"></div>
+<div class="outfit">
+<div id="portrait" aria-hidden="true"></div>
+<strong id="petName"></strong>
+<div id="wear">
+<label>Hat<select id="hat"><option value="none">None</option><option value="cap">Beanie</option><option value="crown">Crown</option><option value="bucket">Bucket hat</option><option value="party">Party hat</option><option value="beret">Beret</option><option value="flower">Flower</option></select></label>
+<label>Glasses<select id="glasses"><option value="none">None</option><option value="sun">Sunglasses</option><option value="round">Round</option><option value="heart">Hearts</option></select></label>
+<div class="row"><span id="coatLabel">Character color</span><button id="coat" class="chip" aria-labelledby="coatLabel" aria-haspopup="dialog"></button></div>
+</div>
+<div class="row"><span id="tintLabel">Outfit color</span><button id="tint" class="chip" aria-labelledby="tintLabel" aria-haspopup="dialog"></button></div>
+<button id="try">Preview animation</button>
+<button class="primary" id="studioDone">Done</button>
+</div></div></dialog>
 <aside id="settings" hidden>
 <div class="group"><div class="row"><strong>Instrument</strong><button id="preview">Play a note</button></div>
 <label>Sound<select id="type"></select></label>
 <span id="notice" role="status"></span>
-<div class="row"><span id="range"></span><button id="calibrate">Set range</button></div></div><div class="row"><strong>Appearance</strong><button id="reset">Reset</button></div>
+<div class="row"><span id="range"></span><button id="calibrate">Set range</button></div>
+<label class="switch">Advanced range settings<input type="checkbox" role="switch" id="advanced"></label>
+</div><div class="row"><strong>Appearance</strong><button id="reset">Reset</button></div>
 <label>Background<select id="scene"><option value="aurora">Aurora lake</option><option value="city">Blue hour</option><option value="dunes">Amber dunes</option><option value="orbit">Eclipse</option><option value="sky">Starry hills</option><option value="alpine">Alpine peaks</option><option value="forest">Misty pines</option><option value="sea">Ocean sunset</option><option value="plain">Solid color</option></select></label>
-<label>Accent color<input type="color" id="accent" value="#b4a0fa"></label>
-<label>Played keys<input type="color" id="highlight" value="#c7b4ff"></label>
+<div class="row"><span id="accentLabel">Accent color</span><button id="accent" class="chip" aria-labelledby="accentLabel" aria-haspopup="dialog"></button></div>
+<div class="row"><span id="highlightLabel">Played keys</span><button id="highlight" class="chip" aria-labelledby="highlightLabel" aria-haspopup="dialog"></button></div>
+<button id="actor" aria-haspopup="dialog"><span id="avatar"></span><span>Characters<small id="actorName"></small></span><span aria-hidden="true">›</span></button>
 <details id="companion"><summary>Scene animation</summary>
-<label>Character<select id="actor"><option value="auto">Match background</option><option value="snow">Snowman</option><option value="whale">Whale</option><option value="fox">Fox</option><option value="stars">Shooting stars</option><option value="bars">Equalizer</option></select></label>
 <label>Motion<select id="motionLevel"><option value="full">Full</option><option value="gentle">Gentle</option><option value="off">Off</option></select></label>
 <label>React after<select id="trigger"><option value="1">1 note</option><option value="3">3 quick notes</option><option value="5">5 quick notes</option></select></label>
-<label>Hat<select id="hat"><option value="cap">Beanie</option><option value="crown">Crown</option><option value="none">None</option></select></label>
-<label>Character color<input type="color" id="tint"></label>
-<button id="try">Preview animation</button></details>
+</details>
 <details><summary>Recording credits</summary><small><a href="https://github.com/Tonejs/audio/tree/master/salamander" target="_blank" rel="noopener">Salamander Grand Piano</a> by Alexander Holm · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a><br><a href="https://github.com/sgossner/VCSL" target="_blank" rel="noopener">Versilian Community Sample Library</a> · CC0<br><a href="https://github.com/freepats/upright-piano-KW" target="_blank" rel="noopener">FreePats Upright Piano KW</a> · CC0<br>Synth sounds designed for Pro Keyz. Samples trimmed, normalized, compressed and adjusted for pitch and tone.</small></details></aside>
 </main>
 <script defer src="preferences.js"></script>
 <script defer src="samples/manifest.js"></script>
 <script defer src="animations/backgrounds.js"></script>
+<script defer src="animations/pets.js"></script>
 <script defer src="animations/characters.js"></script>
+<script defer src="customize.js"></script>
 <script defer src="app.js"></script>
 </html>
