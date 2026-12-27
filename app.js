@@ -331,8 +331,10 @@ function updateStatus(){
 async function unlock(){
  if(!ctx){
   ctx=new AudioContext({latencyHint:'interactive'});master=ctx.createGain();
-  const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-9;limiter.ratio.value=8;limiter.attack.value=.003;
-  master.connect(limiter);limiter.connect(ctx.destination);volume();ctx.onstatechange=updateStatus;
+  const limiter=ctx.createDynamicsCompressor();
+  limiter.threshold.value=-12;limiter.knee.value=10;limiter.ratio.value=16;limiter.attack.value=.001;
+  master.gain.value=volumeGain();
+  master.connect(limiter);limiter.connect(ctx.destination);ctx.onstatechange=updateStatus;
  }
  await ctx.resume();
 }
@@ -377,9 +379,12 @@ $('preview').onclick=async()=>{
   if(v)setTimeout(()=>{if(held.get(v.id)===v){held.delete(v.id);release(v);draw()}},1400);
  }catch(e){console.warn(e)}
 };
+function volumeGain(){
+ return Number($('volume').value)/100*1.8
+}
 function volume(){
  const v=Number($('volume').value);$('level').textContent=v+'%';
- if(master)master.gain.setTargetAtTime(v/100*.82,ctx.currentTime,.012);
+ if(master)master.gain.setTargetAtTime(volumeGain(),ctx.currentTime,.012);
 }
 $('volume').oninput=volume;
 function draw(){
