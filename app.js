@@ -84,8 +84,8 @@ function apply(){
 }
 $('theme').onclick=()=>{prefs.mode=prefs.mode==='dark'?'light':'dark';apply()};
 $('reset').onclick=()=>{
- const {mode,piano,advanced,manualRange,showNote,transpose}=prefs;
- prefs={...defaults,mode,piano,advanced,manualRange,showNote,transpose};apply()
+ const {mode,piano,advanced,manualRange,showNote,transpose,middleC}=prefs;
+ prefs={...defaults,mode,piano,advanced,manualRange,showNote,transpose,middleC};apply()
 };
 function panel(open){$('settings').hidden=!open;$('colors').setAttribute('aria-expanded',String(open))}
 $('colors').onclick=()=>panel($('settings').hidden);
@@ -149,7 +149,8 @@ function fitTitle(){
  $('category').textContent=categories[selected]
 }
 title.textContent=types[selected][0];fitTitle();
-const note=n=>n==null?'—':['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][((n%12)+12)%12]+(Math.floor(n/12)-1);
+let middleOctave=4;
+const note=n=>n==null?'—':['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][((n%12)+12)%12]+(Math.floor(n/12)-5+middleOctave);
 const black=n=>[1,3,6,8,10].includes(n%12);
 let range=[21,108],low,high,device,manual=false;
 function buildKeys(container,a,b,register){
@@ -170,9 +171,13 @@ function buildKeys(container,a,b,register){
 function keyboard(a,b){
  range=[a,b];keys.clear();clearNotes();
  buildKeys($('keyboard'),a,b,keys);
+ describeRange();
+ draw();
+}
+function describeRange(){
+ const [a,b]=range;
  $('range').textContent=(b-a+1)+' keys · '+note(a)+' – '+note(b);
  $('deck').setAttribute('aria-label',$('range').textContent);
- draw();
 }
 let noteTimer,chordStart=-Infinity,chord=[];
 function clearNotes(){
@@ -223,6 +228,20 @@ function guidedRange(){
  return validRange(saved)?saved:null
 }
 const editor=$('manualRange'),from=$('rangeLow'),to=$('rangeHigh'),size=$('keyCount');
+$('middleC').value=['3','4','5'].includes(prefs.middleC)?prefs.middleC:'auto';
+function refreshOctaves(){
+ const automatic=/\bkeystation\s*49e\b/i.test(ports.get(device)?.name||'')?3:4;
+ $('middleC').options[0].text='Auto (C'+automatic+')';
+ middleOctave=Number($('middleC').value)||automatic;
+ clearNotes();
+ describeRange();
+ for(const field of [from,to])for(const option of field.options)option.text=note(+option.value);
+ if(editor.open)previewRange()
+}
+$('middleC').onchange=()=>{
+ prefs.middleC=$('middleC').value;refreshOctaves();savePrefs()
+};
+refreshOctaves();
 for(let n=0;n<128;n++){
  if(n<127)from.add(new Option(note(n),n));
  if(n>0)to.add(new Option(note(n),n))
@@ -296,7 +315,7 @@ $('skip').onclick=()=>setup.close();
 $('choose').onclick=()=>{setup.close();panel(true);selector.focus()};
 $('calibrate').onclick=()=>{if(prefs.advanced||!ports.size)editRange();else begin(true)};
 function capture(port,n){
- if(low==null){low=n;device=port;guide();return}
+ if(low==null){low=n;device=port;refreshOctaves();guide();return}
  if(port!==device||n<=low){
   $('hint').textContent=port!==device?'Use the same piano for both notes.':'Play a higher note, or start over to change the lowest note.';return
  }
@@ -430,6 +449,7 @@ function sync(){
  }
  if(!ports.has(device)){
   setup.close();device=available[0]?.id;
+  refreshOctaves();
   const saved=guidedRange();
   if(!prefs.advanced&&device){
    keyboard(...(saved||[21,108]));
@@ -441,7 +461,7 @@ function sync(){
 function disconnect(){
  if(midi)midi.onstatechange=null;
  for(const p of ports.values()){p.onmidimessage=null;p.close?.().catch(()=>{})}
- ports.clear();midi=null;device=null;setup.close();silence();updateStatus();
+ ports.clear();midi=null;device=null;setup.close();silence();refreshOctaves();updateStatus();
 }
 button.onclick=async()=>{
  if(loading)return;
