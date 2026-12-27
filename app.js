@@ -101,7 +101,7 @@ const types=[
  ['Velvet C5','yc',.17],['Bright Steinway','sb',2.1],['Mellow Grand','kg',.24],
  ['Midnight Knight','kn',.15],['Bright Upright','yu',2.2],['Soft Upright','ku',.28]
 ];
-let ctx,master,midi,loading=false,error='',samples=new Map(),nearest=[],tone=1,bank='';
+let ctx,master,boost,midi,loading=false,error='',samples=new Map(),nearest=[],tone=1,bank='';
 const catalog=[["80s FM Piano", "r0", "Sampled keys"], ["Clavisynth", "r1", "Sampled keys"], ["Pipe Organ", "r2", "Sampled keys"], ["Renaissance", "r3", "Sampled keys"], ["English Harpsi", "r4", "Sampled keys"], ["Italian Harpsi", "r5", "Sampled keys"], ["Folk Harp", "r6", "Strings"], ["Concert Harp", "r7", "Strings"], ["\u0110\u00e0n Tranh", "r8", "Strings"], ["Strumstick", "r9", "Strings"], ["Vibraphone", "r10", "Mallets & bells"], ["Marimba", "r11", "Mallets & bells"], ["Xylophone", "r12", "Mallets & bells"], ["Balafon", "r13", "Mallets & bells"], ["Glockenspiel", "r14", "Mallets & bells"], ["Tubular Bells", "r15", "Mallets & bells"], ["Kalimba", "r16", "Mallets & bells"], ["Hand Chimes", "r17", "Mallets & bells"], ["Tenor Sax", "r18", "Winds"], ["Ocarina", "r19", "Winds"], ["Alto Recorder", "r20", "Winds"], ["Harmonica", "r21", "Winds"], ["Wine Glass", "r22", "Glass & drums"], ["Timpani", "r23", "Glass & drums"], ["Night Drive", "s0", "80s electric keys"], ["Tine Machine", "s1", "80s electric keys"], ["Neon Suit", "s2", "80s electric keys"], ["Glass FM", "s3", "80s electric keys"], ["Mall Radio", "s4", "80s electric keys"], ["Silver Tines", "s5", "80s electric keys"], ["Tape Deck", "s6", "80s electric keys"], ["Studio 84", "s7", "80s electric keys"], ["Chorus Keys", "s8", "80s electric keys"], ["Blue Hour", "s9", "80s electric keys"], ["Laser Lead", "s10", "Synth leads"], ["Soft Pulse", "s11", "Synth leads"], ["Arcade Lead", "s12", "Synth leads"], ["Sunset Synth", "s13", "Synth leads"], ["Ribbon Lead", "s14", "Synth leads"], ["Saw Stack", "s15", "Synth leads"], ["Velvet Lead", "s16", "Synth leads"], ["Analog Brass", "s17", "Synth leads"], ["High Voltage", "s18", "Synth leads"], ["Stadium Lead", "s19", "Synth leads"], ["Daybreak", "s20", "Atmospheric pads"], ["Glacier", "s21", "Atmospheric pads"], ["Low Clouds", "s22", "Atmospheric pads"], ["Deep Space", "s23", "Atmospheric pads"], ["Moonlit", "s24", "Atmospheric pads"], ["Bloom", "s25", "Atmospheric pads"], ["Cathedral", "s26", "Atmospheric pads"], ["Halo Pad", "s27", "Atmospheric pads"], ["Airwaves", "s28", "Atmospheric pads"], ["Aurora", "s29", "Atmospheric pads"], ["Sub Bass", "s30", "Synth bass"], ["Rubber Bass", "s31", "Synth bass"], ["Tape Bass", "s32", "Synth bass"], ["Funk Pulse", "s33", "Synth bass"], ["Metro Bass", "s34", "Synth bass"], ["Disco Bass", "s35", "Synth bass"], ["Acid Drop", "s36", "Synth bass"], ["Racing Bass", "s37", "Synth bass"], ["Square Sub", "s38", "Synth bass"], ["Wire Bass", "s39", "Synth bass"], ["Crystal Bell", "s40", "Plucks & bells"], ["Wind Chime", "s41", "Plucks & bells"], ["Toy Box", "s42", "Plucks & bells"], ["Ice Drops", "s43", "Plucks & bells"], ["Dream Pluck", "s44", "Plucks & bells"], ["Copper String", "s45", "Plucks & bells"], ["Pixel Harp", "s46", "Plucks & bells"], ["Clockwork", "s47", "Plucks & bells"], ["Rain Pluck", "s48", "Plucks & bells"], ["Bamboo", "s49", "Plucks & bells"], ["Warm Organ", "s50", "Organs"], ["Jazz Club", "s51", "Organs"], ["Gospel Keys", "s52", "Organs"], ["Reed Organ", "s53", "Organs"], ["Rotor Keys", "s54", "Organs"], ["Fairground", "s55", "Organs"], ["Rock Organ", "s56", "Organs"], ["Hollow Pipe", "s57", "Organs"], ["Soul Keys", "s58", "Organs"], ["Sunlit Organ", "s59", "Organs"], ["Bubble Pop", "s60", "Arcade & FX"], ["Laser Zap", "s61", "Arcade & FX"], ["Power Up", "s62", "Arcade & FX"], ["Space Radio", "s63", "Arcade & FX"], ["Bit Crush", "s64", "Arcade & FX"], ["Robot Talk", "s65", "Arcade & FX"], ["Pocket Game", "s66", "Arcade & FX"], ["Dive Bomb", "s67", "Arcade & FX"], ["Star Jump", "s68", "Arcade & FX"], ["Alien Echo", "s69", "Arcade & FX"]];
 const categories=['Grand pianos','Upright pianos','Grand presets','Upright presets'].flatMap(name=>Array(3).fill(name));
 for(const [name,key,category] of catalog){
@@ -333,8 +333,16 @@ async function unlock(){
   ctx=new AudioContext({latencyHint:'interactive'});master=ctx.createGain();
   const limiter=ctx.createDynamicsCompressor();
   limiter.threshold.value=-12;limiter.knee.value=10;limiter.ratio.value=16;limiter.attack.value=.001;
-  master.gain.value=volumeGain();
-  master.connect(limiter);limiter.connect(ctx.destination);ctx.onstatechange=updateStatus;
+  boost=ctx.createGain();
+  // Leave normal levels linear. Round off the loudest peaks below digital full scale.
+  const ceiling=ctx.createWaveShaper();
+  ceiling.curve=Float32Array.from({length:8193},(_,i)=>{
+   const x=(i/4096-1)*4,level=Math.abs(x);
+   return level<=.8?x:Math.sign(x)*(.8+.18*Math.tanh((level-.8)/.18))
+  });
+  setOutput(Number($('volume').value),true);
+  master.connect(limiter).connect(boost).connect(ceiling).connect(ctx.destination);
+  ctx.onstatechange=updateStatus;
  }
  await ctx.resume();
 }
@@ -379,12 +387,20 @@ $('preview').onclick=async()=>{
   if(v)setTimeout(()=>{if(held.get(v.id)===v){held.delete(v.id);release(v);draw()}},1400);
  }catch(e){console.warn(e)}
 };
-function volumeGain(){
- return Number($('volume').value)/100*1.8
+function setOutput(value,initial=false){
+ // The last 30% drives the compressor harder and adds makeup gain.
+ const amount=Math.max(0,(value-70)/30);
+ const drive=value/100*1.8*10**(18*amount/20);
+ // The shaper maps its input back to four times the level before soft limiting.
+ const makeup=10**(4*amount/20)/4;
+ for(const [param,target] of [[master.gain,drive],[boost.gain,makeup]]){
+  if(initial)param.value=target;
+  else param.setTargetAtTime(target,ctx.currentTime,.012)
+ }
 }
 function volume(){
- const v=Number($('volume').value);$('level').textContent=v+'%';
- if(master)master.gain.setTargetAtTime(volumeGain(),ctx.currentTime,.012);
+ const v=Number($('volume').value);$('level').textContent=v===100?'MAX':v+'%';
+ if(master)setOutput(v);
 }
 $('volume').oninput=volume;
 function draw(){
