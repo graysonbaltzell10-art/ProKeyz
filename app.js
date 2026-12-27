@@ -84,8 +84,8 @@ function apply(){
 }
 $('theme').onclick=()=>{prefs.mode=prefs.mode==='dark'?'light':'dark';apply()};
 $('reset').onclick=()=>{
- const {mode,piano,advanced,manualRange,showNote}=prefs;
- prefs={...defaults,mode,piano,advanced,manualRange,showNote};apply()
+ const {mode,piano,advanced,manualRange,showNote,transpose}=prefs;
+ prefs={...defaults,mode,piano,advanced,manualRange,showNote,transpose};apply()
 };
 function panel(open){$('settings').hidden=!open;$('colors').setAttribute('aria-expanded',String(open))}
 $('colors').onclick=()=>panel($('settings').hidden);
@@ -149,7 +149,7 @@ function fitTitle(){
  $('category').textContent=categories[selected]
 }
 title.textContent=types[selected][0];fitTitle();
-const note=n=>n==null?'—':['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]+(Math.floor(n/12)-1);
+const note=n=>n==null?'—':['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][((n%12)+12)%12]+(Math.floor(n/12)-1);
 const black=n=>[1,3,6,8,10].includes(n%12);
 let range=[21,108],low,high,device,manual=false;
 function buildKeys(container,a,b,register){
@@ -182,6 +182,21 @@ function clearNotes(){
 $('showNote').onchange=()=>{
  prefs.showNote=$('showNote').checked;clearNotes();savePrefs()
 };
+function setTranspose(value){
+ if(value!==prefs.transpose){
+  prefs.transpose=value;
+  clearNotes();
+  savePrefs()
+ }
+ $('shift').value=(value>0?'+':'')+value;
+ $('transposeReset').classList.toggle('shifted',value!==0);
+ $('transposeDown').disabled=value<=-transposeLimit;
+ $('transposeUp').disabled=value>=transposeLimit
+}
+$('transposeDown').onclick=()=>setTranspose(prefs.transpose-1);
+$('transposeUp').onclick=()=>setTranspose(prefs.transpose+1);
+$('transposeReset').onclick=()=>setTranspose(0);
+setTranspose(prefs.transpose);
 function showPlayedNote(n){
  if(!prefs.showNote||!keys.has(n))return;
  const now=performance.now();
@@ -190,7 +205,7 @@ function showPlayedNote(n){
  chord.sort((a,b)=>a-b);
  const badge=document.createElement('span');
  badge.className='noteBadge';
- badge.textContent=chord.map(note).join('  ');
+ badge.textContent=chord.map(key=>note(key+prefs.transpose)).join('  ');
  const key=keys.get(chord[Math.floor(chord.length/2)]);
  badge.style.left=(parseFloat(key.style.left)+parseFloat(key.style.width)/2)+'%';
  const notes=$('notes');
@@ -380,10 +395,11 @@ function play(s,n,velocity){
  if(!samples.size||ctx.state!=='running')return;
  release(held.get(id),true);
  if(voices.size>=96)release(voices.values().next().value,true);
- const base=nearest[n],force=velocity/127;
+ // Track releases and highlights by the physical key, even if transpose changes mid-note.
+ const pitch=n+prefs.transpose,base=nearest[Math.max(0,Math.min(127,pitch))],force=velocity/127;
  const node=ctx.createBufferSource(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
- node.buffer=samples.get(base);node.playbackRate.value=2**((n-base)/12);
- filter.type='lowpass';filter.Q.value=-3;filter.frequency.value=Math.min(20000,(1550+16500*force**1.6+440*2**((n-69)/12))*tone);
+ node.buffer=samples.get(base);node.playbackRate.value=2**((pitch-base)/12);
+ filter.type='lowpass';filter.Q.value=-3;filter.frequency.value=Math.min(20000,(1550+16500*force**1.6+440*2**((pitch-69)/12))*tone);
  gain.gain.value=.64*force**1.35;
  node.connect(filter);filter.connect(gain);gain.connect(master);
  const v={node,gain,source:s,id,n};held.set(id,v);voices.add(v);

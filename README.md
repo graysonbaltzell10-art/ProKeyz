@@ -17,6 +17,7 @@ Keep the samples and animations folders beside index.html.
 ## Customize your piano
 
 - Turn on **Show note** to see the notes you play above the keys. Notes struck together share a label.
+- Use **Transpose** to shift new notes up or down by up to 12 semitones. Tap the number to reset to zero. Show note displays the pitch you hear while the keyboard highlights the key you pressed.
 - In **Settings**, turn on **Advanced range settings**. Choose both notes or enter the number of keys starting at the lowest note. B1 through C5 includes 38 keys. Turn the switch off to return to the connected piano's saved range or the standard 88 keys.
 - Open **Characters** to try an animal, hats, glasses and colors. **Scene animation** controls motion and how many quick notes trigger a bigger reaction.
 - Your browser remembers your choices. **Reset** under Appearance leaves the range, Show note switch, theme and instrument alone.
