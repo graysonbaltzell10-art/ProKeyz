@@ -26,8 +26,10 @@ Keep the samples and animations folders beside index.html.
 
 ## Song Detective
 
-The [source list](songs/sources.html) covers 5,093 catalog entries, including arrangements and movements. The app loads the title list on demand and the matching index on the first played note when enabled. The combined size is about 3 MB. No microphone, recordings or external recognition service are used.
+The [source list](songs/sources.html) covers 15,000 catalog entries, including arrangements and movements. The app loads the title list on demand and the matching index on the first played note when enabled. The combined size is about 4.8 MB. No microphone, recordings or external recognition service are used.
 
 The detector compares 12-note windows to distinctive passages sampled every four attacks, with shorter openings for three pieces. It groups chord attacks within 48 ms, takes the highest key and tries an additional line with low accompaniment filtered out. Fast passages, ornaments, alternate arrangements and mistakes can prevent matches. Guesses have a 35-second cooldown.
 
 The generated files in songs/ ship with the site. The offline tool `node tools/build-catalog.cjs <staging-directory>` expects a curated Mutopia catalog.json with id, listing cells c and optional parts referencing numbered .mid files, O’Neill’s 1903 folk.jsonl and 1907 oneill-HEAD/1001/abc folder, Aird books 0.abc to 5.abc and Ryan files numbered from 6.abc. Source scores are excluded from the site. When rebuilding, bump the catalog version in detect.js and page asset versions in index.html together.
+
+The expansion includes British Folk Database material under CC BY-NC 4.0. Keep the [credits](songs/sources.html) with the catalog and use it noncommercially. Expansion builds also read pages.json (a list of RISM export filenames containing records with id, composer, title, label and pae), vmp-<page>.txt manuscript files and brit.tsv (filename and pitch vector, tab-separated).

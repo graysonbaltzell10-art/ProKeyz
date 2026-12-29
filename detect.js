@@ -2,13 +2,13 @@
 window.songDetective=(()=>{
  const book=$('songBook'),list=$('songList'),toggle=$('detect'),bubble=$('songBubble');
  const recent=[],upper=[];
- let catalog,index,loading,fetchTitles,groupTimer,hideTimer,top,last=0,attack=0;
+ let catalog,index,loading,fetchTitles,searchText,groupTimer,hideTimer,top,last=0,attack=0;
  let lastGuess='',nextGuess=0,lastPraise=-1,retryAt=0;
  const phrases=['You made that melody sparkle!','My little heart is dancing.','I could listen to you all day.','That was lovely. Encore?','You make those keys sing!'];
  const personal={whale:'That was a whale of a performance!',bunny:'You put a hop in my step!',cat:'That deserves a very loud purr.',dog:'My tail’s keeping time!',frog:'A standing ovation from the pond!',penguin:'You got my flippers clapping!',owl:'What a hoot. Play it again!',fox:'My ears perked right up!',bear:'That deserves a bear hug!',octopus:'All eight arms are clapping!'};
  const normalize=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
  async function request(file){
-  const response=await fetch('songs/'+file+'?v=1');
+  const response=await fetch('songs/'+file+'?v=15000-1');
   if(!response.ok)throw Error('Song library unavailable');
   return response
  }
@@ -96,10 +96,8 @@ window.songDetective=(()=>{
  function filter(){
   if(!catalog)return;
   const query=normalize($('songSearch').value.trim()).split(/\s+/);
-  const found=catalog.songs.filter(([title,author,s])=>{
-   const text=normalize(title+' '+author+' '+catalog.sources[s]);
-   return query.every(q=>text.includes(q))
-  });
+  searchText??=catalog.songs.map(([title,author,s])=>normalize(title+' '+author+' '+catalog.sources[s]));
+  const found=query[0]?catalog.songs.filter((_,i)=>query.every(q=>searchText[i].includes(q))):catalog.songs;
   list.replaceChildren();list.scrollTop=0;
   $('songCount').textContent=found.length.toLocaleString()+(found.length===1?' match':' matches');
   let cursor=0;

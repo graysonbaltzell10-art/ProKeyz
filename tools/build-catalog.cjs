@@ -1,9 +1,10 @@
-// Offline builder. Only public-domain input files belong in the staging directory.
+// Offline builder. See songs/sources.html for attribution and noncommercial terms.
 const fs=require('node:fs'), path=require('node:path');
 const dir=process.argv[2];
 const read=(file,encoding='utf8')=>fs.readFileSync(path.join(dir,file),encoding);
 const entries=[],seen=new Map(),prints=new Map(),openings=new Map();
-const sources=['Mutopia','O’Neill 1903','O’Neill 1907','Aird','Ryan'];
+const sources=['Mutopia','O’Neill 1903','O’Neill 1907','Aird','Ryan','Village Music Project','RISM','British Folk Database'];
+const extra=new Map();
 function fingerprint(notes,i,length=12){
  let h=2166136261;
  for(let j=i+1;j<i+length;j++)h=Math.imul(h^(notes[j]-notes[j-1]+128),16777619);
@@ -26,6 +27,13 @@ function add(title,author,source,ref,lines){
  if(!codes.size)return;
  if(title===title.toUpperCase())title=title.toLowerCase().replace(/(^|[\s-])\p{L}/gu,m=>m.toUpperCase());
  const key=(title+' '+author).toLowerCase().replace(/[^\p{L}\d]/gu,'');
+ if(source>=5){
+  if(seen.has(key))return;
+  if(!extra.has(key))extra.set(key,{row:[title,author,source,ref],codes:new Set()});
+  const target=extra.get(key).codes;
+  for(const code of codes)if(!prints.has(code))target.add(code);
+  return
+ }
  let id=seen.get(key);
  if(id==null){
   id=entries.length;entries.push([title,author,source,ref]);seen.set(key,id)
@@ -115,6 +123,22 @@ for(const file of fs.readdirSync(path.join(dir,'oneill-HEAD/1001/abc')))abc(read
 for(const file of fs.readdirSync(dir).filter(f=>/^\d+\.abc$/.test(f)).sort((a,b)=>parseInt(a)-parseInt(b))){
  const i=parseInt(file);
  for(const tune of read(file).split(/^X:/m).slice(1))abc(tune,i<6?3:4,i<6?(i+1)+'/'+parseInt(tune):'')
+}
+require('./historical.cjs')(dir,abc,add);
+// Keep established matches stable. Reject ambiguous phrases within the expansion.
+const counts=new Map();
+for(const {codes} of extra.values())for(const code of codes)counts.set(code,(counts.get(code)||0)+1);
+const remaining=15000-new Set([...prints.values()].filter(id=>id>=0)).size;
+const candidates=[...extra.values()].map(({row,codes})=>({
+ row,codes:[...codes].filter(code=>counts.get(code)===1)
+})).filter(c=>c.codes.length);
+console.log('Distinct candidates',candidates.length);
+// Prefer classical openings with several distinct matches, then longer melodies.
+const rank=entry=>entry.row[2]===6&&entry.codes.length>=2?1000+entry.codes.length:entry.codes.length;
+candidates.sort((a,b)=>rank(b)-rank(a));
+for(const {row,codes} of candidates.slice(0,remaining)){
+ const id=entries.push(row)-1;
+ for(const code of codes)prints.set(code,id)
 }
 // Exclude shared phrases: an ambiguous passage should not trigger a guess.
 const pairs=[...prints].filter(([,id])=>id>=0).sort((a,b)=>a[0]-b[0]);
