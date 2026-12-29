@@ -33,3 +33,9 @@ The detector compares 12-note windows to distinctive passages sampled every four
 The generated files in songs/ ship with the site. The offline tool `node tools/build-catalog.cjs <staging-directory>` expects a curated Mutopia catalog.json with id, listing cells c and optional parts referencing numbered .mid files, O’Neill’s 1903 folk.jsonl and 1907 oneill-HEAD/1001/abc folder, Aird books 0.abc to 5.abc and Ryan files numbered from 6.abc. Source scores are excluded from the site. When rebuilding, bump the catalog version in detect.js and page asset versions in index.html together.
 
 The expansion includes British Folk Database material under CC BY-NC 4.0. Keep the [credits](songs/sources.html) with the catalog and use it noncommercially. Expansion builds also read pages.json (a list of RISM export filenames containing records with id, composer, title, label and pae), vmp-<page>.txt manuscript files and brit.tsv (filename and pitch vector, tab-separated).
+
+## Practice
+
+Songs opens the practice list. Gold marks the key to play, and the Key menu shifts the physical notes by up to two octaves. The footer transpose changes sounding pitch independently. The 30–220 BPM metronome can run alone or follow the practice transport. Connect MIDI before starting practice.
+
+For a full rebuild, pass the path to abcjs 6.5.2 dist/abcjs-basic-min.js as a second argument after the staging directory. Without it the builder should only rebuild recognition. The practice index uses 0 for recognition only, 1 for timed melody and 2 for even-beat historical openings. Each file groups up to 100 catalog rows. Triples encode onset in 24ths of a beat, MIDI key and length in the same ticks. Melodies use one line and up to 2,400 attacks. Bump the guide fetch version in practice.js when rebuilding.

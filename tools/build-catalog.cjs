@@ -1,6 +1,7 @@
 // Offline builder. See songs/sources.html for attribution and noncommercial terms.
 const fs=require('node:fs'), path=require('node:path');
 const dir=process.argv[2];
+const practice=process.argv[3]&&require('./guides.cjs')(process.argv[3]);
 const read=(file,encoding='utf8')=>fs.readFileSync(path.join(dir,file),encoding);
 const entries=[],seen=new Map(),prints=new Map(),openings=new Map();
 const sources=['Mutopia','O’Neill 1903','O’Neill 1907','Aird','Ryan','Village Music Project','RISM','British Folk Database'];
@@ -10,7 +11,7 @@ function fingerprint(notes,i,length=12){
  for(let j=i+1;j<i+length;j++)h=Math.imul(h^(notes[j]-notes[j-1]+128),16777619);
  return h>>>0
 }
-function add(title,author,source,ref,lines){
+function add(title,author,source,ref,lines,raw){
  title=title.replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g,' ').trim().replace(/[.,]+$/,'').replace(/^([^,]+), The$/i,'The $1');
  if(!title||/^(untitled|unknown|no title|traditional|air|reel|jig|none|\?+)$/i.test(title)||/nigg|darkey|coon\b|darkie|n\*\*|squaw|negro|n----|n——|n\.\.\./i.test(title))return;
  const codes=new Set();
@@ -27,6 +28,7 @@ function add(title,author,source,ref,lines){
  if(!codes.size)return;
  if(title===title.toUpperCase())title=title.toLowerCase().replace(/(^|[\s-])\p{L}/gu,m=>m.toUpperCase());
  const key=(title+' '+author).toLowerCase().replace(/[^\p{L}\d]/gu,'');
+ practice?.capture([title,author,source,ref],raw,lines);
  if(source>=5){
   if(seen.has(key))return;
   if(!extra.has(key))extra.set(key,{row:[title,author,source,ref],codes:new Set()});
@@ -80,7 +82,11 @@ function midi(b){
     const event=[time,n];events.push(event);all.push(event)
    }
   }
-  if(events.length>=12)lines.push(melody(events))
+  if(events.length>=12){
+   const line=melody(events);
+   if(practice)line.attacks=events.map(([t,n])=>[t/b.readUInt16BE(12),n]);
+   lines.push(line)
+  }
  }
  return [melody(all.sort((a,b)=>a[0]-b[0])),...lines.slice(0,3)]
 }
@@ -91,7 +97,7 @@ for(const {id,c,parts=[id]} of JSON.parse(read('catalog.json'))){
  if(/clair de lune/i.test(title))title='Clair de Lune';
  const author=c[1].replace(/^by /,'').replace(/ \(.+?\)$/,'');
  if(c[2]&&title.length<24&&!title.includes(c[2])&&!/Elise|Moonlight|Clair de Lune|Entertainer/.test(title))title+=' · '+c[2];
- for(const part of parts)if(fs.existsSync(path.join(dir,part+'.mid')))add(title,author,0,id,midi(read(part+'.mid',null)))
+ for(const part of parts)if(fs.existsSync(path.join(dir,part+'.mid')))add(title,author,0,id,midi(read(part+'.mid',null)),c)
 }
 // Melody-only ABC reader for historical single-voice tune books.
 function abc(raw,src,ref){
@@ -114,7 +120,7 @@ function abc(raw,src,ref){
   if(!tie||value!==notes.at(-1))notes.push(value);
   tie=false
  }
- add(title,'',src,ref,[notes])
+ add(title,'',src,ref,[notes],raw)
 }
 for(const line of read('folk.jsonl').trim().split('\n')){
  const item=JSON.parse(line);abc(item.abc_notation,1,item.tune_id.split('-').at(-1))
@@ -147,6 +153,12 @@ const songs=entries.filter((_,id)=>{if(used.has(id)){ids.set(id,ids.size);return
 const out=Buffer.alloc(6*pairs.length);
 pairs.forEach(([code,id],i)=>{out.writeUInt32LE(code,i*6);out.writeUInt16LE(ids.get(id),i*6+4)});
 fs.mkdirSync('songs',{recursive:true});
+let guides=practice?.write(songs);
+if(!practice&&fs.existsSync('songs/titles.json')){
+ const old=JSON.parse(fs.readFileSync('songs/titles.json','utf8'));
+ if(old.guides&&JSON.stringify(old.songs)!==JSON.stringify(songs))throw Error('Song IDs changed. Supply abcjs to regenerate guides.');
+ guides=old.guides
+}
 fs.writeFileSync('songs/matches.bin',out);
-fs.writeFileSync('songs/titles.json',JSON.stringify({sources,songs,openings:Object.fromEntries(openings)}));
+fs.writeFileSync('songs/titles.json',JSON.stringify({sources,songs,openings:Object.fromEntries(openings),guides}));
 console.log(songs.length,sources.map((s,i)=>[s,songs.filter(r=>r[2]===i).length]),pairs.length,out.length);

@@ -366,3 +366,58 @@ button:disabled{opacity:.4;cursor:default}
  #petName{font-size:11px}
  #cast [data-actor=bars]{font-size:10px}
 }
+
+/* Practice controls */
+#learn{position:absolute;left:100%;bottom:0;margin-left:1.1cqw;white-space:nowrap}
+#learn button{padding:0 1.25cqw;height:3.65cqw;background:color-mix(in srgb,var(--panel) 60%,transparent)}
+#filters{justify-content:space-between;font-size:14px}
+#filters label{gap:5px}
+#songList .songRow{display:grid;grid-template-columns:1fr auto;align-items:center;width:100%;text-align:left;gap:2px 10px;font-size:15px;border:0;border-top:1px solid var(--edge);border-radius:0;height:auto;padding:12px 7px;background:none}
+#songList .songRow span{grid-row:2;margin:0}
+.songRow b{grid-area:1/2/3/3;font-size:12px;font-weight:600}
+div.songRow b{opacity:.55}
+button.songRow:hover,button.songRow:focus-visible{background:var(--edge)!important}
+#tempoHome{position:absolute;left:5%;bottom:41%;z-index:4}
+#tempoHome #tempoBox{background:var(--panel);border:1px solid var(--edge);border-radius:18px;padding:12px;font-size:14px}
+#tempoBox,.track,.transport,#practice label{display:flex;align-items:center;gap:.7em}
+#tempoBox input{width:clamp(80px,12vw,210px)}
+#tempoBox output{min-width:5em}
+#tick i{width:.6em;height:.6em;background:currentColor;border-radius:50%;opacity:.45}
+#tick[aria-pressed=true],#runGuide{background:var(--accent);color:var(--contrast)}
+.learning :is(section,#pet,#songBubble,#trails,#notes,#focusMode){display:none}
+#practice{position:absolute;top:14%;left:5%;right:5%;z-index:2;font-size:clamp(12px,1.05vw,18px)}
+.track,.transport{gap:.65em}
+.track{margin-bottom:.5em}
+#guideTitle{font-size:1.25em;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cue{font-weight:650;font-variant-numeric:tabular-nums}
+#practice button,#guideKey,#tick{border:1px solid var(--edge);padding:0 .92em;height:2.45em;min-width:2.45em;border-radius:2em}
+#practice button:not(#runGuide,[aria-pressed=true]),#guideKey{background:color-mix(in srgb,var(--panel) 65%,transparent);color:inherit;font:inherit}
+#guideKey option{background:var(--panel)}
+#practice #exitGuide,#practice #rewind{padding:0}
+#tempoSlot{margin-left:auto}
+#practice #seekGuide{display:block;width:100%;height:16px;margin-top:.45em}
+#roll{z-index:1;pointer-events:none;background:linear-gradient(transparent,#12172870);border-bottom:2px solid #ffdf8c;inset:auto}
+#keyboard .target{background:#ffdf8c;box-shadow:0 0 16px #ffdf8c90}
+#keyboard .target.down{background:#8ee8da}
+@media(max-aspect-ratio:6/5){
+ #learn{position:static;margin:1em 0 0;font-size:max(12px,1.9cqw)}
+ #learn button{height:2.65em;padding:0 1em}
+ #practice{top:16%}
+}
+@media(max-width:700px){
+ #practice{font-size:11px}
+ #tempoHome #tempoBox{font-size:12px;padding:8px}
+ #tempoBox{gap:.45em}
+ #practice button,#tick,#guideKey{padding:0 .6em}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #practice{top:max(15%,92px)}
+ .transport{flex-wrap:wrap}
+ #tempoSlot{width:100%}
+ #tempoBox input{flex:auto}
+ #tempoHome{right:5%;bottom:36%}
+}
+@media(min-aspect-ratio:2/1){
+ #practice{top:15%;font-size:min(1.3vw,3vh)}
+ #learn{left:100%}
+}

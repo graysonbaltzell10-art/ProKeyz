@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pro Keyz</title>
 <!-- Bump the asset version together whenever the page, scripts or styles change. -->
-<link rel="stylesheet" href="style.css?v=songbook2">
+<link rel="stylesheet" href="style.css?v=practice1">
 <main>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div id="air" aria-hidden="true"></div>
@@ -22,7 +22,23 @@
 </div></header>
 <section><div id="category"></div><h1>Grand Piano</h1>
 <div class="status" role="status"><i class="dot"></i><span id="message">No MIDI piano connected</span></div>
-<div class="row"><button id="connect">Connect piano</button><button id="browse"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-9v14m5-17v20m5-15v10m4-7v4"/></svg>Browse sounds</button></div></section>
+<div class="row"><button id="connect">Connect piano</button><button id="browse"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-9v14m5-17v20m5-15v10m4-7v4"/></svg>Browse sounds</button></div>
+<div class="row" id="learn"><button id="songs">♫ Songs</button><button id="metroOpen" aria-expanded="false" aria-controls="tempoBox">Metronome</button></div></section>
+<div id="practice" hidden>
+<div class="track"><button id="changeSong">Songs</button><strong id="guideTitle"></strong><span id="cue"></span><button id="exitGuide" aria-label="Close practice">×</button></div>
+<div class="transport">
+<button id="runGuide">Start</button><button id="rewind" aria-label="Restart" title="Restart">↺</button>
+<label>Key <select id="guideKey" aria-label="Move guide by semitones"></select></label>
+<button id="guideRange" title="Adjust the keyboard range">Keys</button>
+<div id="tempoSlot"></div>
+</div>
+<input type="range" id="seekGuide" min="-4" step="0.01" aria-label="Practice position">
+</div>
+<div id="tempoHome"><div id="tempoBox" hidden>
+<button id="tick" aria-pressed="false"><i></i>Metronome</button>
+<input id="bpm" type="range" min="30" max="220" value="80" aria-label="Tempo in beats per minute"><output id="tempo" for="bpm">80 BPM</output>
+</div></div>
+<canvas id="roll" hidden aria-hidden="true"></canvas>
 <div id="deck" role="group" aria-label="Playable piano"><div id="trails" aria-hidden="true"></div><div id="notes" aria-live="polite"></div><div id="keyboard"></div></div>
 <footer><div class="row levels"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg><input id="volume" type="range" aria-label="Volume" title="Extra boost above 70% · Turn up gradually" value="70"><output id="level" for="volume">70%</output></div>
 <div id="transpose" role="group" aria-label="Transpose in semitones">
@@ -84,9 +100,9 @@
 </div></div></dialog>
 <dialog id="songBook" aria-labelledby="bookTitle">
 <div class="row"><h2 id="bookTitle">Song Detective</h2><button class="close" aria-label="Close song list">×</button></div>
-<p>Try the opening melody for the best match. Your notes stay on this device.</p>
+<p>Choose a melody or an even-beat drill. Play each key when its bar lands.</p>
 <input id="songSearch" type="search" aria-label="Search by title, composer or collection" placeholder="Title, composer or collection">
-<div id="songCount" role="status"></div>
+<div class="row" id="filters"><div id="songCount" role="status"></div><label><input id="guidedOnly" type="checkbox"> Practice only</label></div>
 <div id="songList"></div>
 <a href="songs/sources.html" target="_blank" rel="noopener">Music sources</a>
 </dialog>
@@ -109,12 +125,13 @@
 </details>
 <details><summary>Recording credits</summary><small><a href="https://github.com/Tonejs/audio/tree/master/salamander" target="_blank" rel="noopener">Salamander Grand Piano</a> by Alexander Holm · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a><br><a href="https://github.com/sgossner/VCSL" target="_blank" rel="noopener">Versilian Community Sample Library</a> · CC0<br><a href="https://github.com/freepats/upright-piano-KW" target="_blank" rel="noopener">FreePats Upright Piano KW</a> · CC0<br>Synth sounds designed for Pro Keyz. Samples trimmed, normalized, compressed and adjusted for pitch and tone.</small></details></aside>
 </main>
-<script defer src="preferences.js?v=songbook2"></script>
-<script defer src="samples/manifest.js?v=songbook2"></script>
-<script defer src="animations/backgrounds.js?v=songbook2"></script>
-<script defer src="animations/pets.js?v=songbook2"></script>
-<script defer src="animations/characters.js?v=songbook2"></script>
-<script defer src="customize.js?v=songbook2"></script>
-<script defer src="detect.js?v=songbook2"></script>
-<script defer src="app.js?v=songbook2"></script>
+<script defer src="preferences.js?v=practice1"></script>
+<script defer src="samples/manifest.js?v=practice1"></script>
+<script defer src="animations/backgrounds.js?v=practice1"></script>
+<script defer src="animations/pets.js?v=practice1"></script>
+<script defer src="animations/characters.js?v=practice1"></script>
+<script defer src="customize.js?v=practice1"></script>
+<script defer src="detect.js?v=practice1"></script>
+<script defer src="app.js?v=practice1"></script>
+<script defer src="practice.js?v=practice1"></script>
 </html>

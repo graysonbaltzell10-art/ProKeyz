@@ -8,7 +8,7 @@ window.songDetective=(()=>{
  const personal={whale:'That was a whale of a performance!',bunny:'You put a hop in my step!',cat:'That deserves a very loud purr.',dog:'My tail’s keeping time!',frog:'A standing ovation from the pond!',penguin:'You got my flippers clapping!',owl:'What a hoot. Play it again!',fox:'My ears perked right up!',bear:'That deserves a bear hug!',octopus:'All eight arms are clapping!'};
  const normalize=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
  async function request(file){
-  const response=await fetch('songs/'+file+'?v=15000-1');
+  const response=await fetch('songs/'+file+'?v=15000-2');
   if(!response.ok)throw Error('Song library unavailable');
   return response
  }
@@ -50,7 +50,7 @@ window.songDetective=(()=>{
   }
  }
  function check(offset=0){
-  if(!index||!toggle.checked||performance.now()<nextGuess||document.querySelector('dialog[open]'))return;
+  if(document.getElementById('practice')?.hidden===false||!index||!toggle.checked||performance.now()<nextGuess||document.querySelector('dialog[open]'))return;
   const title=match(recent.slice(0,recent.length-offset))||match(upper.slice(0,Math.max(0,upper.length-offset)));
   if(!title||title===lastGuess)return;
   lastGuess=title;nextGuess=performance.now()+35000;
@@ -97,7 +97,10 @@ window.songDetective=(()=>{
   if(!catalog)return;
   const query=normalize($('songSearch').value.trim()).split(/\s+/);
   searchText??=catalog.songs.map(([title,author,s])=>normalize(title+' '+author+' '+catalog.sources[s]));
-  const found=query[0]?catalog.songs.filter((_,i)=>query.every(q=>searchText[i].includes(q))):catalog.songs;
+  const found=[];
+  catalog.songs.forEach((_,i)=>{
+   if((!$('guidedOnly').checked||+catalog.guides[i])&&query.every(q=>searchText[i].includes(q)))found.push(i)
+  });
   list.replaceChildren();list.scrollTop=0;
   $('songCount').textContent=found.length.toLocaleString()+(found.length===1?' match':' matches');
   let cursor=0;
@@ -105,10 +108,14 @@ window.songDetective=(()=>{
   more.textContent='Show more';
   function appendPage(){
    more.remove();
-   for(const [title,author,source] of found.slice(cursor,cursor+80)){
-    const row=document.createElement('div'),sub=document.createElement('span');
+   for(const i of found.slice(cursor,cursor+80)){
+    const [title,author,source]=catalog.songs[i],kind=+catalog.guides[i];
+    const row=document.createElement(kind?'button':'div'),sub=document.createElement('span'),label=document.createElement('b');
+    row.className='songRow';
     row.textContent=title;sub.textContent=author||catalog.sources[source];
-    row.append(sub);list.append(row)
+    label.textContent=['Recognition only','Melody ›','Even beat ›'][kind];
+    if(kind)row.onclick=()=>window.practice.open(i,title,kind);
+    row.append(sub,label);list.append(row)
    }
    cursor+=80;
    if(cursor<found.length)list.append(more)
@@ -119,6 +126,7 @@ window.songDetective=(()=>{
   reset();book.showModal();$('songSearch').focus();$('songCount').textContent='Loading titles…';
   try{await titles();filter()}catch{$('songCount').textContent='Could not load titles. Reopen this list to retry.'}
  };
+ $('guidedOnly').onchange=filter;
  $('songSearch').oninput=filter;
  book.querySelector('.close').onclick=()=>book.close();
  return {hear,reset}
