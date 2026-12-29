@@ -4,12 +4,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pro Keyz</title>
 <!-- Bump the asset version together whenever the page, scripts or styles change. -->
-<link rel="stylesheet" href="style.css?v=transpose36">
+<link rel="stylesheet" href="style.css?v=songbook1">
 <main>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div id="air" aria-hidden="true"></div>
 <canvas aria-hidden="true" id="motion" width="1920" height="1080"></canvas>
 <div id="pet" aria-hidden="true"></div>
+<div id="songBubble" role="status" hidden><strong id="songGuess"></strong><span id="praise"></span></div>
 <header><div class="brand"><span class="mark"><i></i><i></i><i></i><i></i></span>Pro Keyz</div>
 <div class="row">
 <label class="switch" id="noteSwitch">Show note<input type="checkbox" role="switch" id="showNote"></label>
@@ -81,6 +82,14 @@
 <button id="try">Preview animation</button>
 <button class="primary" id="studioDone">Done</button>
 </div></div></dialog>
+<dialog id="songBook" aria-labelledby="bookTitle">
+<div class="row"><h2 id="bookTitle">Song Detective</h2><button class="close" aria-label="Close song list">×</button></div>
+<p>Play a melody on its own for the best match. Your notes stay on this device.</p>
+<input id="songSearch" type="search" aria-label="Search by title or composer" placeholder="Search by title or composer">
+<div id="songCount" role="status"></div>
+<div id="songList"></div>
+<a href="songs/sources.html" target="_blank" rel="noopener">Music sources</a>
+</dialog>
 <aside id="settings" hidden>
 <div class="group"><div class="row"><strong>Instrument</strong><button id="preview">Play a note</button></div>
 <label>Sound<select id="type"></select></label>
@@ -93,17 +102,19 @@
 <div class="row"><span id="accentLabel">Accent color</span><button id="accent" class="chip" aria-labelledby="accentLabel" aria-haspopup="dialog"></button></div>
 <div class="row"><span id="highlightLabel">Played keys</span><button id="highlight" class="chip" aria-labelledby="highlightLabel" aria-haspopup="dialog"></button></div>
 <button id="actor" aria-haspopup="dialog"><span id="avatar"></span><span>Characters<small id="actorName"></small></span><span aria-hidden="true">›</span></button>
+<div class="row"><label class="switch"><input type="checkbox" role="switch" id="detect">Song Detective</label><button id="browseSongs">Song list</button></div>
 <details id="companion"><summary>Scene animation</summary>
 <label>Motion<select id="motionLevel"><option value="full">Full</option><option value="gentle">Gentle</option><option value="off">Off</option></select></label>
 <label>React after<select id="trigger"><option value="1">1 note</option><option value="3">3 quick notes</option><option value="5">5 quick notes</option></select></label>
 </details>
 <details><summary>Recording credits</summary><small><a href="https://github.com/Tonejs/audio/tree/master/salamander" target="_blank" rel="noopener">Salamander Grand Piano</a> by Alexander Holm · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a><br><a href="https://github.com/sgossner/VCSL" target="_blank" rel="noopener">Versilian Community Sample Library</a> · CC0<br><a href="https://github.com/freepats/upright-piano-KW" target="_blank" rel="noopener">FreePats Upright Piano KW</a> · CC0<br>Synth sounds designed for Pro Keyz. Samples trimmed, normalized, compressed and adjusted for pitch and tone.</small></details></aside>
 </main>
-<script defer src="preferences.js?v=transpose36"></script>
-<script defer src="samples/manifest.js?v=transpose36"></script>
-<script defer src="animations/backgrounds.js?v=transpose36"></script>
-<script defer src="animations/pets.js?v=transpose36"></script>
-<script defer src="animations/characters.js?v=transpose36"></script>
-<script defer src="customize.js?v=transpose36"></script>
-<script defer src="app.js?v=transpose36"></script>
+<script defer src="preferences.js?v=songbook1"></script>
+<script defer src="samples/manifest.js?v=songbook1"></script>
+<script defer src="animations/backgrounds.js?v=songbook1"></script>
+<script defer src="animations/pets.js?v=songbook1"></script>
+<script defer src="animations/characters.js?v=songbook1"></script>
+<script defer src="customize.js?v=songbook1"></script>
+<script defer src="detect.js?v=songbook1"></script>
+<script defer src="app.js?v=songbook1"></script>
 </html>

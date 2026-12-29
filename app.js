@@ -58,6 +58,7 @@ function lightKey(n,velocity){
 $('scene').onchange=()=>{prefs.scene=$('scene').value;apply()};
 let lastLandscape;
 function apply(){
+ window.songDetective?.reset();
  for(const id of ['trigger','motionLevel','hat','glasses'])$(id).value=prefs[id==='motionLevel'?'motion':id];
  $('showNote').checked=prefs.showNote;
  $('scene').value=prefs.scene;
@@ -84,8 +85,8 @@ function apply(){
 }
 $('theme').onclick=()=>{prefs.mode=prefs.mode==='dark'?'light':'dark';apply()};
 $('reset').onclick=()=>{
- const {mode,piano,advanced,manualRange,showNote,transpose,middleC}=prefs;
- prefs={...defaults,mode,piano,advanced,manualRange,showNote,transpose,middleC};apply()
+ const {mode,piano,advanced,manualRange,showNote,transpose,middleC,detect}=prefs;
+ prefs={...defaults,mode,piano,advanced,manualRange,showNote,transpose,middleC,detect};apply()
 };
 function panel(open){$('settings').hidden=!open;$('colors').setAttribute('aria-expanded',String(open))}
 $('colors').onclick=()=>panel($('settings').hidden);
@@ -169,6 +170,7 @@ function buildKeys(container,a,b,register){
  }
 }
 function keyboard(a,b){
+ window.songDetective?.reset();
  range=[a,b];keys.clear();clearNotes();
  buildKeys($('keyboard'),a,b,keys);
  describeRange();
@@ -445,7 +447,12 @@ function play(s,n,velocity){
  node.connect(filter);filter.connect(gain);gain.connect(master);
  const v={node,gain,source:s,id,n};held.set(id,v);voices.add(v);
  node.onended=()=>{v.ended=true;voices.delete(v);node.disconnect();filter.disconnect();gain.disconnect()};
- node.start();draw();if(!setup.open){react(n,velocity);lightKey(n,velocity);showPlayedNote(n)}return v;
+ node.start();draw();
+ if(!setup.open){
+  react(n,velocity);lightKey(n,velocity);showPlayedNote(n);
+  if(s!=='demo')window.songDetective?.hear(n)
+ }
+ return v;
 }
 function onMIDI(port,{data:[status,n,v]}){
  if(!ports.has(port))return;
@@ -498,7 +505,7 @@ button.onclick=async()=>{
   error=['NotAllowedError','SecurityError'].includes(e.name)?'Allow MIDI access in browser settings, then retry.':(location.protocol==='file:'?'Open the site through GitHub Pages or a local web server.':'Connection failed. Check that all project files were uploaded, then retry.');
  }finally{loading=false;updateStatus()}
 };
-$('stop').onclick=()=>{silence();clearNotes()};
+$('stop').onclick=()=>{silence();clearNotes();window.songDetective?.reset()};
 window.addEventListener('pagehide',disconnect);
 
 for(const id of ['trigger','motionLevel','hat','glasses']){

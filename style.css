@@ -209,6 +209,35 @@ h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.
 #pet{position:absolute;pointer-events:none;left:74%;bottom:39%;width:min(18vw,29dvh);translate:-50% 5%;transition:bottom .45s}
 .immersive #pet{bottom:30%}
 #pet.lift{transform:translateY(-32%)}
+#settings .row label:has(#detect){margin:0}
+#songBubble{
+ position:absolute;z-index:3;left:71%;bottom:calc(39% + min(16vw,25dvh));translate:-50% 0;
+ width:max-content;max-width:min(38%,330px);padding:.95em 1.2em;border:1px solid var(--edge);
+ border-radius:1.35em 1.35em .32em 1.35em;color:var(--ink);background:var(--panel);
+ box-shadow:0 8px 32px #0003;font-size:clamp(13px,1.1vw,19px);pointer-events:none;line-height:1.4
+}
+#songBubble strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#songBubble span{display:block;opacity:.84;margin-top:.22em;font-size:.94em}
+#songBubble.solo{bottom:55%;border-radius:1.35em}
+@media(prefers-reduced-motion:no-preference){
+ [data-motion=full] #songBubble:not([hidden]){animation:greeting 6.2s both}
+ @keyframes greeting{0%,100%{opacity:0;transform:translateY(6px) scale(.95)}6%,93%{opacity:1;transform:none}}
+}
+@media(max-aspect-ratio:6/5){
+ #songBubble{bottom:37%;left:4%;translate:0;max-width:48%}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #songBubble{left:49%;bottom:39%;max-width:32%;font-size:11px}
+}
+#songBook{width:min(94vw,530px);padding:22px}
+#songBook h2{font-size:24px;margin:0}
+#songBook p{font-size:14px;margin:12px 0}
+#songSearch{width:100%;border:1px solid var(--edge);border-radius:12px;padding:12px;background:transparent;cursor:text}
+#songCount,#songBook a{font-size:13px;opacity:.8}
+#songCount{margin:12px 0}
+#songList{height:min(41dvh,340px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;margin:0 0 12px}
+#songList>div{padding:10px 6px;border-top:1px solid var(--edge);font-size:15px}
+#songList span{display:block;font-size:13px;margin-top:3px;opacity:.72}
 [data-motion=full] #pet,[data-motion=gentle] #pet{transition:bottom .45s,transform .32s ease-out}
 #pet:has(svg)::before{content:"";position:absolute;bottom:3%;left:23%;width:54%;height:7%;border-radius:50%;background:#14122655;filter:blur(4px)}
 .critter{display:block;width:100%;height:auto;stroke:none;overflow:visible;transform-origin:50% 60%;filter:drop-shadow(0 3px 1px #18162a25)}

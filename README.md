@@ -16,8 +16,18 @@ Keep the samples and animations folders beside index.html.
 
 ## Customize your piano
 
+- Open **Settings → Song Detective → Song list** to search by title or composer. Try the main melody at any speed or in a different key. Turn off Song Detective to silence the guesses.
+
 - Turn on **Show note** to see the notes you play above the keys. Notes struck together share a label.
 - Use **Transpose** to shift new notes up or down by up to 36 semitones (three octaves). Hold Shift while clicking − or + to move a whole octave. Tap the number to reset to zero. Show note displays the pitch you hear while the keyboard highlights the key you pressed.
 - In **Settings**, turn on **Advanced range settings**. Choose both notes or enter the number of keys starting at the lowest note. B1 through C5 includes 38 keys. Turn the switch off to return to the connected piano's saved range or the standard 88 keys.
 - Open **Characters** to try an animal, hats, glasses and colors. **Scene animation** controls motion and how many quick notes trigger a bigger reaction.
 - Your browser remembers your choices. **Reset** under Appearance leaves the range, Show note switch, theme and instrument alone.
+
+## Song Detective
+
+The [source list](songs/sources.html) covers 5,093 catalog entries, including arrangements and movements. The app loads the title list on demand and the matching index on the first played note when enabled. The combined size is about 3 MB. No microphone, recordings or external recognition service are used.
+
+The detector compares 12-note windows to distinctive passages sampled every four attacks, with shorter openings for three pieces. It groups chord attacks within 48 ms, takes the highest key and tries an additional line with low accompaniment filtered out. Fast passages, ornaments, alternate arrangements and mistakes can prevent matches. Guesses have a 35-second cooldown.
+
+The generated files in songs/ ship with the site. The offline tool `node tools/build-catalog.cjs <staging-directory>` expects a curated Mutopia catalog.json with id, listing cells c and optional parts referencing numbered .mid files, O’Neill’s 1903 folk.jsonl and 1907 oneill-HEAD/1001/abc folder, Aird books 0.abc to 5.abc and Ryan files numbered from 6.abc. Source scores are excluded from the site. When rebuilding, bump the catalog version in detect.js and page asset versions in index.html together.
