@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id), root=document.documentElement;
 const defaults={motion:matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'full',actor:'auto',tint:'#639ded',hat:'cap',trigger:'3',scene:'aurora',mode:'dark',accent:'#b4a0fa',highlight:'#c7b4ff'};
-const transposeLimit=12;
+const transposeLimit=36;
 Object.assign(defaults,{glasses:'none',showNote:false,advanced:false,manualRange:[21,108],coats:{},transpose:0});
 let prefs={...defaults};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem('prokeyz-v1')||localStorage.getItem('dreamr-v1')))}catch{}

@@ -188,6 +188,7 @@ $('showNote').onchange=()=>{
  prefs.showNote=$('showNote').checked;clearNotes();savePrefs()
 };
 function setTranspose(value){
+ value=Math.max(-transposeLimit,Math.min(transposeLimit,value));
  if(value!==prefs.transpose){
   prefs.transpose=value;
   clearNotes();
@@ -198,8 +199,8 @@ function setTranspose(value){
  $('transposeDown').disabled=value<=-transposeLimit;
  $('transposeUp').disabled=value>=transposeLimit
 }
-$('transposeDown').onclick=()=>setTranspose(prefs.transpose-1);
-$('transposeUp').onclick=()=>setTranspose(prefs.transpose+1);
+$('transposeDown').onclick=e=>setTranspose(prefs.transpose-(e.shiftKey?12:1));
+$('transposeUp').onclick=e=>setTranspose(prefs.transpose+(e.shiftKey?12:1));
 $('transposeReset').onclick=()=>setTranspose(0);
 setTranspose(prefs.transpose);
 function showPlayedNote(n){
